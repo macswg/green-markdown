@@ -1421,6 +1421,7 @@ name = "gmd"
 version = "0.3.3"
 dependencies = [
  "dirs",
+ "libc",
  "notify-debouncer-mini",
  "serde",
  "serde_json",

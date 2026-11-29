@@ -27,7 +27,7 @@ pub fn write_atomic(path: &Path, contents: &[u8]) -> io::Result<()> {
     let result = (|| {
         let mut file = File::create(&tmp)?;
         file.write_all(contents)?;
-        file.sync_all()?;
+        flush_to_disk(&file)?;
         drop(file);
         if let Ok(meta) = fs::metadata(&target) {
             fs::set_permissions(&tmp, meta.permissions())?;
@@ -38,6 +38,41 @@ pub fn write_atomic(path: &Path, contents: &[u8]) -> io::Result<()> {
         let _ = fs::remove_file(&tmp);
     }
     result
+}
+
+/// `sync_all`, falling back to a plain `fsync` where the filesystem rejects
+/// it. On macOS `sync_all` issues `F_FULLFSYNC`, which network volumes such
+/// as smbfs answer with ENOTSUP (os error 45) even though `fsync` works.
+fn flush_to_disk(file: &File) -> io::Result<()> {
+    match file.sync_all() {
+        Err(e) if is_unsupported(&e) => plain_fsync(file),
+        other => other,
+    }
+}
+
+/// Rust reports ENOTSUP as `Uncategorized`, so check the raw errno too.
+fn is_unsupported(e: &io::Error) -> bool {
+    #[cfg(unix)]
+    if matches!(e.raw_os_error(), Some(libc::ENOTSUP | libc::EOPNOTSUPP)) {
+        return true;
+    }
+    e.kind() == io::ErrorKind::Unsupported
+}
+
+#[cfg(unix)]
+fn plain_fsync(file: &File) -> io::Result<()> {
+    use std::os::fd::AsRawFd;
+    // SAFETY: the fd is owned by `file`, which outlives this call.
+    if unsafe { libc::fsync(file.as_raw_fd()) } == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
+    }
+}
+
+#[cfg(not(unix))]
+fn plain_fsync(_file: &File) -> io::Result<()> {
+    Ok(())
 }
 
 /// Calls `on_change` whenever `path` is created, modified, replaced or removed.

@@ -115,7 +115,7 @@
   --gmd-table-stripe: #121416;
   --gmd-hr-color: #f28c28;
   --gmd-find-match: #5a4a16;
-  --gmd-find-current: #9a6b12;
+  --gmd-find-current: #ffb627;
 
   --gmd-syntax-keyword: #bb8fdc;
   --gmd-syntax-string: #f2602e;
@@ -141,3 +141,7 @@
 
 .milkdown .milkdown-code-block { padding: 10px 16px; }
 .milkdown .milkdown-code-block .cm-content { padding: 0; }
+
+/* Dark mode: the current find match is bright amber, so its text goes dark. */
+:root[data-appearance="dark"] .gmd-find-current,
+:root[data-appearance="dark"] .gmd-find-current * { color: #121212 !important; }

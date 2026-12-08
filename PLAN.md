@@ -141,7 +141,8 @@ Details:
 - ✅ Source mode toggle (⌘/) using CodeMirror 6.
 - ✅ Outline/TOC sidebar (⇧⌘O), find (⌘F).
 - Paste an image, save it to `./assets/` next to the file, and insert a relative link.
-- Show a diff in the conflict banner. Optional autosave. Recent-files menu.
+- ✅ Recent-files menu (File → Open Recent, with Clear Recents).
+- Show a diff in the conflict banner. Optional autosave.
 - Round-trip fixture tests expanded with real files from this repo.
 
 ### Phase 3: Later, if wanted

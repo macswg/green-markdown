@@ -3,6 +3,7 @@
 
 mod config;
 mod fsio;
+mod recent;
 mod update;
 mod zoom;
 
@@ -48,6 +49,7 @@ pub(crate) struct AppState {
     geometry: Mutex<Option<Geometry>>,
     config_watcher: Mutex<Option<fsio::Watcher>>,
     pub(crate) zoom: zoom::Zoom,
+    pub(crate) recent: recent::Recent,
 }
 
 #[derive(Serialize)]
@@ -124,6 +126,7 @@ fn rename_file(
         return Err(format!("“{name}” already exists in this folder."));
     }
     fs::rename(&old, &new).map_err(|e| format!("could not rename to “{name}”: {e}"))?;
+    recent::forget(window.app_handle(), &old);
     attach_path(window.app_handle(), window.label(), new.clone());
     Ok(new.to_string_lossy().into_owned())
 }
@@ -201,6 +204,7 @@ fn attach_path(app: &AppHandle, label: &str, path: PathBuf) {
     .map_err(|e| eprintln!("gmd: cannot watch {}: {e}", path.display()))
     .ok();
 
+    recent::record(app, &path);
     let state = app.state::<AppState>();
     let mut docs = state.docs.lock().unwrap();
     let doc = docs.entry(label.to_string()).or_default();
@@ -407,6 +411,7 @@ fn cli_paths(args: impl IntoIterator<Item = String>, cwd: Option<&Path>) -> Vec<
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
     let new = MenuItem::with_id(app, "new", "New", true, Some("CmdOrCtrl+N"))?;
     let open = MenuItem::with_id(app, "open", "Open…", true, Some("CmdOrCtrl+O"))?;
+    let open_recent = recent::submenu(app)?;
     let save = MenuItem::with_id(app, "save", "Save", true, Some("CmdOrCtrl+S"))?;
     let save_as = MenuItem::with_id(app, "save_as", "Save As…", true, Some("CmdOrCtrl+Shift+S"))?;
     let close = MenuItem::with_id(app, "close", "Close Window", true, Some("CmdOrCtrl+W"))?;
@@ -526,7 +531,16 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
             app,
             "File",
             true,
-            &[&new, &open, &sep()?, &save, &save_as, &sep()?, &close],
+            &[
+                &new,
+                &open,
+                &open_recent,
+                &sep()?,
+                &save,
+                &save_as,
+                &sep()?,
+                &close,
+            ],
         )?;
         let window = Submenu::with_items(
             app,
@@ -550,6 +564,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
             &[
                 &new,
                 &open,
+                &open_recent,
                 &sep()?,
                 &save,
                 &save_as,
@@ -566,7 +581,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
 }
 
 fn handle_menu(app: &AppHandle, id: &str) {
-    if zoom::handle_menu(app, id) {
+    if zoom::handle_menu(app, id) || recent::handle_menu(app, id) {
         return;
     }
     match id {
@@ -656,6 +671,7 @@ pub fn run() {
             let handle = app.handle().clone();
             *app.state::<AppState>().geometry.lock().unwrap() = load_geometry(&handle);
             zoom::load(&handle);
+            recent::load(&handle);
 
             app.set_menu(build_menu(&handle)?)?;
             app.on_menu_event(|app, event| handle_menu(app, event.id().as_ref()));

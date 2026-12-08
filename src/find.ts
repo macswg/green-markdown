@@ -136,10 +136,13 @@ export function proseFindable(view: () => EditorView): Findable {
     const s = proseKey.getState(v.state) ?? EMPTY;
     const tr = v.state.tr.setMeta(proseKey, { current: index });
     const match = s.matches[index];
-    if (match) {
-      tr.setSelection(TextSelection.create(tr.doc, match.from, match.to)).scrollIntoView();
-    }
+    if (match) tr.setSelection(TextSelection.create(tr.doc, match.from, match.to));
     v.dispatch(tr);
+    // ProseMirror's own scrollIntoView is a no-op while focus is outside the
+    // editor (it is in the find bar), so scroll to the highlight directly.
+    if (match) {
+      v.dom.querySelector(".gmd-find-current")?.scrollIntoView?.({ block: "center" });
+    }
   };
   return {
     setQuery(query) {

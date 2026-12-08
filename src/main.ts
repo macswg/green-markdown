@@ -535,7 +535,7 @@ function showFindPath(pos: number | null): void {
           ? proseHeadings(view)
           : [];
   const path = pos === null ? [] : headingPath(all, pos);
-  findPath.title = path.map((h) => h.text || "(untitled)").join(" › ");
+  findPath.title = crumbs(path, path.length).join(" ‹ ");
   findPath.replaceChildren(
     ...crumbs(path).map((text) => {
       const crumb = document.createElement("span");

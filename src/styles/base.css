@@ -545,7 +545,8 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Headings enclosing the current match; shrinks away before the controls do. */
+/* Headings enclosing the current match, innermost first; shrinks away before
+   the controls do. */
 .gmd-find-path {
   flex: 1 1 0;
   display: flex;
@@ -562,13 +563,13 @@ body {
   text-overflow: ellipsis;
 }
 
-.gmd-find-path span:last-child {
+.gmd-find-path span:first-child {
   flex-shrink: 0.2;
   color: var(--gmd-text);
 }
 
 .gmd-find-path span + span::before {
-  content: "›";
+  content: "‹";
   margin: 0 6px;
   color: var(--gmd-text-muted);
 }

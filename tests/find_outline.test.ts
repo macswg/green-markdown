@@ -70,11 +70,11 @@ describe("headingPath", () => {
     expect(titles("again")).toEqual(["A", "E"]);
     expect(titles("# F")).toEqual(["F"]);
   });
-  test("crumbs elide the middle past the limit", () => {
+  test("crumbs read outward from the match and stop at the limit", () => {
     const path = headingPath(headings, text.indexOf("find me"));
-    expect(crumbs(path)).toEqual(["A", "…", "C", "D"]);
-    expect(crumbs(path, 4)).toEqual(["A", "B", "C", "D"]);
-    expect(crumbs(path.slice(0, 3))).toEqual(["A", "B", "C"]);
+    expect(crumbs(path)).toEqual(["D", "C", "B", "…"]);
+    expect(crumbs(path, 4)).toEqual(["D", "C", "B", "A"]);
+    expect(crumbs(path.slice(0, 3))).toEqual(["C", "B", "A"]);
   });
 });
 

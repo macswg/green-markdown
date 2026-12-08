@@ -91,13 +91,12 @@ export function headingPath(headings: Heading[], pos: number): Heading[] {
 }
 
 /**
- * Titles of `path` for display, at most `max` of them: when there are more,
- * the outermost and the innermost `max - 1` are kept with "…" in between.
+ * Titles of `path` for display, innermost first (reading outward from the
+ * match), at most `max` of them; "…" stands in for the outer ones dropped.
  */
 export function crumbs(path: Heading[], max = 3): string[] {
-  const titles = path.map((h) => h.text || "(untitled)");
-  if (titles.length <= max) return titles;
-  return [titles[0], "…", ...titles.slice(titles.length - (max - 1))];
+  const titles = path.map((h) => h.text || "(untitled)").reverse();
+  return titles.length <= max ? titles : [...titles.slice(0, max), "…"];
 }
 
 /** Renders `headings` into `list`; clicking an entry calls `onPick`. */

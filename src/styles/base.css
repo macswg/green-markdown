@@ -545,6 +545,34 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Headings enclosing the current match; shrinks away before the controls do. */
+.gmd-find-path {
+  flex: 1 1 0;
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--gmd-text-muted);
+  white-space: nowrap;
+}
+
+.gmd-find-path span {
+  flex: 0 1 auto;
+  min-width: 1.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gmd-find-path span:last-child {
+  flex-shrink: 0.2;
+  color: var(--gmd-text);
+}
+
+.gmd-find-path span + span::before {
+  content: "›";
+  margin: 0 6px;
+  color: var(--gmd-text-muted);
+}
+
 .gmd-find-match {
   background: var(--gmd-find-match, #fbe89a);
   border-radius: 2px;

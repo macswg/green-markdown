@@ -39,7 +39,9 @@ import {
   splitDocument,
 } from "./markdown";
 import {
+  crumbs,
   type Heading,
+  headingPath,
   proseHeadings,
   renderOutline,
   setActiveOutline,
@@ -61,6 +63,7 @@ const findbar = document.getElementById("findbar") as HTMLElement;
 const findInput = findbar.querySelector('input[type="search"]') as HTMLInputElement;
 const findCase = findbar.querySelector('input[type="checkbox"]') as HTMLInputElement;
 const findCount = findbar.querySelector(".gmd-find-count") as HTMLElement;
+const findPath = findbar.querySelector(".gmd-find-path") as HTMLElement;
 const frontmatterBox = document.getElementById("frontmatter") as HTMLDetailsElement;
 const frontmatterInput = frontmatterBox.querySelector("textarea") as HTMLTextAreaElement;
 const banner = document.getElementById("banner") as HTMLElement;
@@ -513,10 +516,33 @@ function stepFind(direction: 1 | -1): void {
 }
 
 function showFindStatus(status: FindStatus | undefined): void {
-  const { count, current } = status ?? { count: 0, current: -1 };
+  const { count, current, pos } = status ?? { count: 0, current: -1, pos: null };
   const empty = findInput.value === "";
   findCount.textContent = empty ? "" : count === 0 ? "No results" : `${current + 1} of ${count}`;
   findbar.classList.toggle("no-match", !empty && count === 0);
+  showFindPath(empty ? null : pos);
+}
+
+/** Shows the headings enclosing the current match beside the find controls. */
+function showFindPath(pos: number | null): void {
+  const view = proseView();
+  const all =
+    pos === null
+      ? []
+      : source
+        ? sourceHeadings(source.state.doc.toString())
+        : view
+          ? proseHeadings(view)
+          : [];
+  const path = pos === null ? [] : headingPath(all, pos);
+  findPath.title = path.map((h) => h.text || "(untitled)").join(" › ");
+  findPath.replaceChildren(
+    ...crumbs(path).map((text) => {
+      const crumb = document.createElement("span");
+      crumb.textContent = text;
+      return crumb;
+    }),
+  );
 }
 
 findInput.addEventListener("input", runFind);

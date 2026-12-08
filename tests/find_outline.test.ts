@@ -3,7 +3,7 @@ import { editorViewCtx } from "@milkdown/kit/core";
 import { createEditor, type Editor, resolveStyle } from "../src/editor";
 import { findMatches, nearestMatch, proseFindable } from "../src/find";
 import { detectStyle } from "../src/markdown";
-import { proseHeadings, sourceHeadings } from "../src/outline";
+import { crumbs, headingPath, proseHeadings, sourceHeadings } from "../src/outline";
 import { DEFAULT_SETTINGS } from "../src/settings";
 import { fromSourceText, toSourceText } from "../src/source";
 
@@ -59,6 +59,25 @@ describe("sourceHeadings", () => {
   });
 });
 
+describe("headingPath", () => {
+  const text = "intro\n# A\n## B\n### C\n#### D\nfind me\n## E\nagain\n# F\n";
+  const headings = sourceHeadings(text);
+  const titles = (needle: string) => headingPath(headings, text.indexOf(needle)).map((h) => h.text);
+
+  test("lists enclosing headings, outermost first", () => {
+    expect(titles("intro")).toEqual([]);
+    expect(titles("find me")).toEqual(["A", "B", "C", "D"]);
+    expect(titles("again")).toEqual(["A", "E"]);
+    expect(titles("# F")).toEqual(["F"]);
+  });
+  test("crumbs elide the middle past the limit", () => {
+    const path = headingPath(headings, text.indexOf("find me"));
+    expect(crumbs(path)).toEqual(["A", "…", "C", "D"]);
+    expect(crumbs(path, 4)).toEqual(["A", "B", "C", "D"]);
+    expect(crumbs(path.slice(0, 3))).toEqual(["A", "B", "C"]);
+  });
+});
+
 describe("source text", () => {
   test("round-trips BOM and CRLF", () => {
     const raw = "﻿# a\r\nb\r\n";
@@ -89,6 +108,14 @@ describe("rich editor", () => {
     expect(find.setQuery({ text: "world", caseSensitive: false }).count).toBe(2);
     expect(find.step(1).current).toBe(1);
     expect(find.step(1).current).toBe(0);
+    const first = find.status().pos!;
+    expect(headingPath(proseHeadings(view), first).map((h) => h.text)).toEqual(["Title"]);
+    find.step(1);
+    expect(headingPath(proseHeadings(view), find.status().pos!).map((h) => h.text)).toEqual([
+      "Title",
+      "Sub",
+    ]);
+    find.step(1);
     const { from, to } = view.state.selection;
     expect(view.state.doc.textBetween(from, to).toLowerCase()).toBe("world");
     expect(root.querySelectorAll(".gmd-find-match").length).toBe(2);

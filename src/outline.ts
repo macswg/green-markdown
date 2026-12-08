@@ -79,6 +79,27 @@ export function proseHeadings(view: EditorView): Heading[] {
   return out;
 }
 
+/** The headings enclosing `pos`, outermost first (`headings` in document order). */
+export function headingPath(headings: Heading[], pos: number): Heading[] {
+  const path: Heading[] = [];
+  for (const heading of headings) {
+    if (heading.pos > pos) break;
+    while (path.length > 0 && path[path.length - 1].level >= heading.level) path.pop();
+    path.push(heading);
+  }
+  return path;
+}
+
+/**
+ * Titles of `path` for display, at most `max` of them: when there are more,
+ * the outermost and the innermost `max - 1` are kept with "…" in between.
+ */
+export function crumbs(path: Heading[], max = 3): string[] {
+  const titles = path.map((h) => h.text || "(untitled)");
+  if (titles.length <= max) return titles;
+  return [titles[0], "…", ...titles.slice(titles.length - (max - 1))];
+}
+
 /** Renders `headings` into `list`; clicking an entry calls `onPick`. */
 export function renderOutline(
   list: HTMLElement,

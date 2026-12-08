@@ -25,6 +25,8 @@ export interface FindStatus {
   count: number;
   /** Index of the current match, or -1 when there is none. */
   current: number;
+  /** Where the current match starts (same units as `Heading.pos`), or null. */
+  pos: number | null;
 }
 
 /** A searchable view: the rich editor or the source editor. */
@@ -129,7 +131,7 @@ export const proseFindPlugin = $prose(
 export function proseFindable(view: () => EditorView): Findable {
   const status = (): FindStatus => {
     const s = proseKey.getState(view().state) ?? EMPTY;
-    return { count: s.matches.length, current: s.current };
+    return { count: s.matches.length, current: s.current, pos: s.matches[s.current]?.from ?? null };
   };
   const select = (index: number) => {
     const v = view();
@@ -207,7 +209,7 @@ export const cmFindExtension: Extension = cmFindField;
 export function cmFindable(view: CmView): Findable {
   const status = (): FindStatus => {
     const s = view.state.field(cmFindField);
-    return { count: s.matches.length, current: s.current };
+    return { count: s.matches.length, current: s.current, pos: s.matches[s.current]?.from ?? null };
   };
   const select = (index: number) => {
     const match = view.state.field(cmFindField).matches[index];

@@ -103,7 +103,7 @@ updates signed with a new key and have to be reinstalled by hand.
 | New / Save / Save As / Close | ⌘N / ⌘S / ⇧⌘S / ⌘W (Ctrl on Windows/Linux) |
 | Follow a link | ⌘-click (Ctrl-click). Relative `.md` links open in a new window |
 | Block menu | Type `/` on an empty line, or use the `+`/drag handle at the left |
-| Find | ⌘F, then ↵ / ⇧↵ (or ⌘G / ⇧⌘G) for next/previous, Esc to close. `Aa` matches case. The find bar shows the headings around the current match, nearest first |
+| Find | ⌘F, then ↵ / ⇧↵ (or ⌘G / ⇧⌘G) for next/previous. Esc clears the search, Esc again closes the bar. `Aa` matches case. The find bar shows the headings around the current match, nearest first |
 | Outline | ⇧⌘O (View → Toggle Outline) shows a heading sidebar; click to jump |
 | Source mode | ⌘/ (View → Toggle Source Mode), or "Source mode" in the `/` menu. Edits the raw file, front matter included, byte-for-byte. Files over 1 MB open in source mode, since the rich view is slow or unresponsive at that size |
 | Collapsible sections | `<details>` / `<summary>` blocks render as collapsible sections; the summary and body are editable |

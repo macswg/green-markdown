@@ -499,6 +499,17 @@ function closeFind(): void {
   else proseView()?.focus();
 }
 
+/** Escape: the first press empties the search, the next closes the bar. */
+function escapeFind(): void {
+  if (findInput.value === "") {
+    closeFind();
+    return;
+  }
+  findInput.value = "";
+  runFind();
+  findInput.focus();
+}
+
 function runFind(): void {
   const status = findable()?.setQuery({
     text: findInput.value,
@@ -556,7 +567,7 @@ findInput.addEventListener("keydown", (event) => {
     stepFind(event.shiftKey ? -1 : 1);
   } else if (event.key === "Escape") {
     event.preventDefault();
-    closeFind();
+    escapeFind();
   }
 });
 findbar.addEventListener("click", (event) => {
@@ -566,7 +577,7 @@ findbar.addEventListener("click", (event) => {
   if (action === "close") closeFind();
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" && !findbar.hidden && !event.defaultPrevented) closeFind();
+  if (event.key === "Escape" && !findbar.hidden && !event.defaultPrevented) escapeFind();
 });
 
 // ---------------------------------------------------------------------------

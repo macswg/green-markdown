@@ -106,6 +106,7 @@ updates signed with a new key and have to be reinstalled by hand.
 | Find | ⌘F, then ↵ / ⇧↵ (or ⌘G / ⇧⌘G) for next/previous. Esc clears the search, Esc again closes the bar. `Aa` matches case. The find bar shows the headings around the current match, nearest first |
 | Outline | ⇧⌘O (View → Toggle Outline) shows a heading sidebar; click to jump |
 | Source mode | ⌘/ (View → Toggle Source Mode), or "Source mode" in the `/` menu. Edits the raw file, front matter included, byte-for-byte. Files over 1 MB open in source mode, since the rich view is slow or unresponsive at that size |
+| Raw HTML | Renders in place (`<kbd>`, `<sub>`, centered `<div>`s, tables, images…). Click it to edit the source; ⌘↵ or click away applies, Esc cancels |
 | Collapsible sections | `<details>` / `<summary>` blocks render as collapsible sections; the summary and body are editable |
 | Front matter | YAML/TOML front matter appears as a collapsible raw block at the top |
 | Config folder | App menu (macOS) / File menu → Open Config Folder |
@@ -171,6 +172,7 @@ src/            frontend (TypeScript, no framework)
   outline.ts    heading extraction and the outline sidebar
   source.ts     source mode (CodeMirror over the raw file)
   editor.ts     Crepe setup, serializer options, bodyToSave
+  html.ts       raw HTML: inline tag folding, sanitized rendering, source editing
   preserve.ts   minimal-diff merge
   markdown.ts   front matter/EOL splitting, style detection, path resolution
   settings.ts   settings.json validation
@@ -183,8 +185,16 @@ tests/          vitest suites and markdown fixtures
 
 ## Known limitations (Phase 1)
 
-- Raw HTML blocks show as source text instead of rendering (except multi-line
-  `<details>` blocks).
+- Raw HTML renders (sanitized), but with limits:
+  - An inline tag pair only renders as one unit within the same paragraph or
+    heading; a tag that opens in one paragraph and closes in another shows as
+    dimmed source.
+  - Markdown inside an inline tag is shown literally (`<b>**x**</b>` keeps its
+    asterisks), since the content is treated as HTML.
+  - Scripts, event handlers, `<style>`, forms, inputs and iframes are removed
+    from the rendered view. They stay in the file and the source editor.
+  - HTML is edited as source: click it to open a text box.
+  - Find doesn't search text inside rendered HTML; source mode does.
 - Pasting or dropping image files is ignored (Phase 2: save into `./assets/`).
   Existing images, relative or absolute, display normally.
 - Find highlights don't show inside code blocks in rich mode (the match is

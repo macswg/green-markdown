@@ -23,6 +23,7 @@ import { clearTextInCurrentBlockCommand } from "@milkdown/kit/preset/commonmark"
 import { commandsCtx } from "@milkdown/kit/core";
 import { blockDrag } from "./block-drag";
 import { details } from "./details";
+import { html } from "./html";
 import { proseFindPlugin } from "./find";
 import type { Bullet, DocStyle, HardBreak, Rule } from "./markdown";
 import { preserveUnchanged } from "./preserve";
@@ -81,7 +82,12 @@ export async function createEditor(options: EditorOptions): Promise<Editor> {
     ctx.update(uploadConfig.key, (prev) => ({ ...prev, uploader: async () => [] }));
   });
 
-  crepe.editor.use(imageView(options.resolveImage ?? ((src) => src))).use(proseFindPlugin).use(details);
+  const resolveImage = options.resolveImage ?? ((src: string) => src);
+  crepe.editor
+    .use(imageView(resolveImage))
+    .use(proseFindPlugin)
+    .use(details)
+    .use(html(resolveImage));
 
   crepe
     .addFeature(listItem)

@@ -308,6 +308,70 @@ body {
   margin-bottom: 0;
 }
 
+/* Raw HTML (src/html.ts): rendered, click to edit its source. */
+.milkdown .ProseMirror .gmd-html {
+  cursor: text;
+  border-radius: 3px;
+}
+
+.milkdown .ProseMirror .gmd-html-block {
+  display: block;
+}
+
+.milkdown .ProseMirror .gmd-html:hover:not(.gmd-html-editing) {
+  outline: 1px dashed var(--gmd-border);
+  outline-offset: 2px;
+}
+
+.milkdown .ProseMirror .gmd-html.ProseMirror-selectednode {
+  outline: 2px solid var(--gmd-selection);
+  outline-offset: 2px;
+}
+
+.milkdown .ProseMirror .gmd-html-raw {
+  font-family: var(--gmd-font-mono);
+  font-size: var(--gmd-code-font-size);
+  color: var(--gmd-text-muted);
+}
+
+.milkdown .ProseMirror .gmd-html-render img {
+  max-width: 100%;
+}
+
+.milkdown .ProseMirror .gmd-html-source {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  resize: none;
+  overflow: hidden;
+  padding: 0.4em 0.6em;
+  border: 1px solid var(--gmd-border);
+  border-radius: var(--gmd-radius);
+  outline: none;
+  background: var(--gmd-code-bg);
+  color: var(--gmd-code-text);
+  font-family: var(--gmd-font-mono);
+  font-size: var(--gmd-code-font-size);
+  line-height: 1.5;
+}
+
+.milkdown .ProseMirror .gmd-html:not(.gmd-html-block) .gmd-html-source {
+  display: inline-block;
+  width: auto;
+  min-width: 12em;
+  vertical-align: middle;
+}
+
+.milkdown .ProseMirror kbd {
+  font-family: var(--gmd-font-mono);
+  font-size: 0.85em;
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--gmd-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--gmd-code-bg);
+}
+
 .milkdown .ProseMirror blockquote {
   margin: 0 0 var(--gmd-paragraph-spacing);
   padding: 0 0 0 1.1em;
